@@ -18,8 +18,8 @@ mkdirSync(DATA, { recursive: true });
 
 // Only people with an email address at this domain can join.
 const EMAIL_DOMAIN = 'gniot.net.in';
-// For testing: ALLOW_ANY_EMAIL=1 lets addresses outside the college join. Remove it before launch.
-const ANY_EMAIL = process.env.ALLOW_ANY_EMAIL === '1';
+// Any address can join for now. COLLEGE_EMAIL_ONLY=1 limits it to the college domain.
+const ANY_EMAIL = process.env.COLLEGE_EMAIL_ONLY !== '1';
 
 // Teachers need this code to register, so students cannot sign up as teachers.
 const codeFile = join(DATA, 'teacher-code.txt');
@@ -473,7 +473,7 @@ const server = createServer(async (req, res) => {
   }
 }).listen(PORT, () => {
   console.log(`GNIOT Navigator server on http://localhost:${PORT}`);
-  if (ANY_EMAIL) console.log('TEST SETTING: any email address can join. Remove ALLOW_ANY_EMAIL before launch.');
+  if (ANY_EMAIL) console.log(`Any email address can join. Set COLLEGE_EMAIL_ONLY=1 to allow only @${EMAIL_DOMAIN}.`);
   if (!process.env.TEACHER_CODE) console.log(`Staff code is in ${codeFile}`);
   console.log({ off: 'Email is OFF: set BREVO_API_KEY and MAIL_FROM so people can sign up.', console: 'Email codes are printed here, not sent.', brevo: 'Email codes are sent with Brevo.' }[mailMode]);
 });

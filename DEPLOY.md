@@ -5,7 +5,7 @@ The app is set up for [Render](https://render.com) through `render.yaml`. Render
 **Cost (checked December 2026):** about $7.25 a month: $7 for the smallest paid web service and $0.25 for a 1 GB disk. Render's free plan has no disk, so every account and message would be erased whenever it restarts. Render shows the price before you confirm.
 
 ## Before you start: Brevo
-New members prove their college email with a one-time code, which [Brevo](https://www.brevo.com) sends.
+New members prove their email with a one-time code, which [Brevo](https://www.brevo.com) sends.
 
 1. Create a Brevo account. Brevo has to approve it before it can send.
 2. Add and verify a sender address. An address at the college's own domain, with that domain authenticated in Brevo, is least likely to land in spam.
@@ -22,12 +22,13 @@ The free plan sends 300 emails a day (checked December 2026). Each sign-up or pa
    - `BREVO_API_KEY`: the key from Brevo.
    - `MAIL_FROM`: the sender address you verified in Brevo.
 5. Check the price, then apply. When the deploy finishes, open the `https://….onrender.com` address it shows.
-6. On a phone, open that address, allow location, and sign up with a real college email to check that the code arrives.
+6. On a phone, open that address, allow location, and sign up with a real email to check that the code arrives.
 
 If codes do not arrive, look at the service's Logs in Render, where Brevo's answer is shown. If Brevo restricts API keys by IP address, allow Render's addresses there.
 
 ## Afterwards
 - **Updates:** every push to the main branch redeploys. The app is offline for a few seconds while it restarts.
+- **College emails only:** any email can join for now. To limit it to `@gniot.net.in`, add `COLLEGE_EMAIL_ONLY` = `1` under Environment.
 - **Staff code:** to change it, edit `TEACHER_CODE` under Environment. Existing teacher accounts keep working.
 - **Backups:** Render takes a snapshot of the disk every day. Restoring one brings back the whole disk as it was then.
 - **One copy only:** do not scale to more than one instance. The database is a file on a single disk.

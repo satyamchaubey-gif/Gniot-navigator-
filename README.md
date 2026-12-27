@@ -9,7 +9,7 @@ Walking directions around the GNIOT campus, plus a place for teachers and studen
 - Share a link that opens a place directly: `/?place=shriram-library`.
 
 ## Connect
-- Teachers and students sign in with their verified college email and a password, and can reset the password by email.
+- Teachers and students sign in with their verified email and a password, and can reset the password by email.
 - A short chat asks teachers for their years, building, room and subject, and students for their year and course. Physics/Chemistry group is asked only for first year.
 - Direct messages, and notices, questions or tasks to a year, course or first-year group.
 - **Locate** on a teacher opens directions to their room.
@@ -29,8 +29,8 @@ Run the server tests with `npm test`.
 ### Staff code
 Teachers need a staff code to register. One is created on first start in `server/data/teacher-code.txt`, or set your own with the `TEACHER_CODE` environment variable.
 
-### College email
-For testing, `ALLOW_ANY_EMAIL=1` lets any address join; remove it before launch, and those accounts can no longer log in once signed out. Otherwise only addresses ending in `@gniot.net.in` can join, and each one is checked with a one-time code sent through Brevo. Copy `.env.example` to `.env`, fill in the Brevo key and sender address, and send yourself a sample:
+### Email
+Any email address can join for now. Set `COLLEGE_EMAIL_ONLY=1` to allow only addresses ending in `@gniot.net.in`; other accounts then cannot log in again. Either way, each address is checked with a one-time code sent through Brevo. Copy `.env.example` to `.env`, fill in the Brevo key and sender address, and send yourself a sample:
 
 ```bash
 npm run mail:test -- you@example.com

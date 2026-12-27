@@ -20,7 +20,7 @@ const brevo = createServer(async (req, res) => {
 });
 before(async () => {
   await new Promise(ok => brevo.listen(PORT + 1, '127.0.0.1', ok));
-  server = spawn(process.execPath, [fileURLToPath(new URL('./index.mjs', import.meta.url))], { env: { ...process.env, PORT, DATA_DIR: dir, TEACHER_CODE: 'STAFF', BREVO_API_KEY: 'test-key', MAIL_FROM: 'app@example.com', BREVO_URL: `http://127.0.0.1:${PORT + 1}/` }, stdio: ['ignore', 'pipe', 'inherit'] });
+  server = spawn(process.execPath, [fileURLToPath(new URL('./index.mjs', import.meta.url))], { env: { ...process.env, PORT, DATA_DIR: dir, TEACHER_CODE: 'STAFF', BREVO_API_KEY: 'test-key', MAIL_FROM: 'app@example.com', BREVO_URL: `http://127.0.0.1:${PORT + 1}/`, COLLEGE_EMAIL_ONLY: '1' }, stdio: ['ignore', 'pipe', 'inherit'] });
   await new Promise((ok, bad) => { server.stdout.once('data', ok); server.once('exit', bad); });
 });
 after(() => { server.kill(); brevo.close(); rmSync(dir, { recursive: true, force: true }); });
@@ -58,7 +58,7 @@ test('accounts, profiles, messages and notices', async t => {
   const chem = await join_('student', 'S-2', 'First Chemistry', { year: 1, course: 'B.Tech CSE', group: 'Chemistry' });
   const second = await join_('student', 'S-3', 'Second Year', { year: 2, course: 'BCA', group: 'Physics' });
 
-  await t.test('only verified college emails can join', async () => {
+  await t.test('with COLLEGE_EMAIL_ONLY, only verified college emails can join', async () => {
     const c = client();
     for (const email of ['a@gmail.com', 'a@gniot.net.in.evil.com', 'a@x.gniot.net.in', 'a@b@gniot.net.in', 'a@evilgniot.net.in', 'a,b@gniot.net.in', '@gniot.net.in'])
       assert.equal((await c('POST', 'code', { email })).status, 400, email);
@@ -179,9 +179,9 @@ test('accounts, profiles, messages and notices', async t => {
     assert.equal(JSON.parse(Buffer.from(p, 'base64url')).aud, 'https://fcm.googleapis.com');
     assert.equal(sent.body, undefined);
   });
-  await t.test('the test setting lets other emails join, still with a code and staff code', async () => {
+  await t.test('by default any email can join, still with a code and staff code', async () => {
     const other = mkdtempSync(join(tmpdir(), 'gniot-test-'));
-    const open = spawn(process.execPath, [fileURLToPath(new URL('./index.mjs', import.meta.url))], { env: { ...process.env, PORT: PORT + 2, DATA_DIR: other, TEACHER_CODE: 'STAFF', BREVO_API_KEY: 'test-key', MAIL_FROM: 'app@example.com', BREVO_URL: `http://127.0.0.1:${PORT + 1}/`, ALLOW_ANY_EMAIL: '1' }, stdio: ['ignore', 'pipe', 'inherit'] });
+    const open = spawn(process.execPath, [fileURLToPath(new URL('./index.mjs', import.meta.url))], { env: { ...process.env, PORT: PORT + 2, DATA_DIR: other, TEACHER_CODE: 'STAFF', BREVO_API_KEY: 'test-key', MAIL_FROM: 'app@example.com', BREVO_URL: `http://127.0.0.1:${PORT + 1}/`, COLLEGE_EMAIL_ONLY: '' }, stdio: ['ignore', 'pipe', 'inherit'] });
     try {
       await new Promise((ok, bad) => { open.stdout.once('data', ok); open.once('exit', bad); });
       const post = async (path, body) => (await fetch(`http://127.0.0.1:${PORT + 2}/api/${path}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })).status;
