@@ -1,7 +1,6 @@
 // Phone and desktop notifications (Web Push). The push itself carries no text: it only wakes
 // the app, which then asks this server what to show. So Google, Apple and Mozilla never see it.
 import { createPrivateKey, generateKeyPairSync, sign } from 'node:crypto';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
 // Browsers hand us an address to call. Only accept the real push services.
 const SERVICES = [/^fcm\.googleapis\.com$/, /^updates\.push\.services\.mozilla\.com$/, /^([a-z0-9-]+\.)*push\.apple\.com$/, /^([a-z0-9-]+\.)*notify\.windows\.com$/];
@@ -12,11 +11,10 @@ export function isPushAddress(value) {
   } catch { return false; }
 }
 
-export function createPush(keyFile, contact) {
-  if (!existsSync(keyFile)) {
-    writeFileSync(keyFile, JSON.stringify(generateKeyPairSync('ec', { namedCurve: 'prime256v1' }).privateKey.export({ format: 'jwk' })), { mode: 0o600 });
-  }
-  const jwk = JSON.parse(readFileSync(keyFile, 'utf8'));
+export const newPushKey = () => JSON.stringify(generateKeyPairSync('ec', { namedCurve: 'prime256v1' }).privateKey.export({ format: 'jwk' }));
+
+export function createPush(savedKey, contact) {
+  const jwk = JSON.parse(savedKey);
   const key = createPrivateKey({ key: jwk, format: 'jwk' });
   const publicKey = Buffer.concat([Buffer.from([4]), Buffer.from(jwk.x, 'base64url'), Buffer.from(jwk.y, 'base64url')]).toString('base64url');
   const encode = value => Buffer.from(JSON.stringify(value)).toString('base64url');

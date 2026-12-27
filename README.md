@@ -43,7 +43,7 @@ MAIL_TO_CONSOLE=1 npm start
 ```
 
 ### Hosting
-See [DEPLOY.md](DEPLOY.md). Connect needs the Node server and a disk, so a static host such as Netlify can only serve the map.
+See [DEPLOY.md](DEPLOY.md). Connect needs the Node server and a database (Supabase online; a file in `server/data/` on your own computer), so a static host such as Netlify can only serve the map.
 
 ## Known limits
 - Only the Exit Gate, East Gate and metro station positions come from OpenStreetMap. Every other pin is marked "Approximate position" until someone checks it on campus (open a place, press the pencil, then "Use my current position").
@@ -54,5 +54,5 @@ Map data © OpenStreetMap contributors (ODbL). Imagery © Esri, Maxar, Earthstar
 ## Guide, notifications and offline use
 
 - **Guide tab:** events (teachers add them), help desk (students ask, any teacher answers), faculty guide, and hostel information. Phone numbers and hostel details live in `src/data/campusInfo.ts`; update them there.
-- **Notifications:** each person turns them on per device in Guide > Events. Needs https (or localhost). On iPhone the app must first be added to the home screen. The signing key is `push-key.json` in the data folder: keep it, or everyone has to turn notifications on again.
+- **Notifications:** each person turns them on per device in Guide > Events. Needs https (or localhost). On iPhone the app must first be added to the home screen. The signing key is kept in the database.
 - **Offline:** after one visit the app opens without internet, with the last saved messages list, notices, events and faculty. Only map areas already viewed keep their full picture; elsewhere simple road lines show. Works in the built app, not in `npm run dev`.

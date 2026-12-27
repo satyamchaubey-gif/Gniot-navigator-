@@ -7,10 +7,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createVerify } from 'node:crypto';
-import { createPush, isPushAddress } from './push.mjs';
+import { createPush, isPushAddress, newPushKey } from './push.mjs';
 
 const PORT = 18787, BASE = `http://127.0.0.1:${PORT}/api/`;
 const dir = mkdtempSync(join(tmpdir(), 'gniot-test-'));
+// Set TEST_DATABASE_URL to an empty Postgres to run the same tests there.
+const DATABASE_URL = process.env.TEST_DATABASE_URL ?? '';
 let server, mailStatus = 201;
 const mails = [];
 const brevo = createServer(async (req, res) => {
@@ -20,7 +22,7 @@ const brevo = createServer(async (req, res) => {
 });
 before(async () => {
   await new Promise(ok => brevo.listen(PORT + 1, '127.0.0.1', ok));
-  server = spawn(process.execPath, [fileURLToPath(new URL('./index.mjs', import.meta.url))], { env: { ...process.env, PORT, DATA_DIR: dir, TEACHER_CODE: 'STAFF', BREVO_API_KEY: 'test-key', MAIL_FROM: 'app@example.com', BREVO_URL: `http://127.0.0.1:${PORT + 1}/`, COLLEGE_EMAIL_ONLY: '1' }, stdio: ['ignore', 'pipe', 'inherit'] });
+  server = spawn(process.execPath, [fileURLToPath(new URL('./index.mjs', import.meta.url))], { env: { ...process.env, PORT, DATA_DIR: dir, TEACHER_CODE: 'STAFF', DATABASE_URL, BREVO_API_KEY: 'test-key', MAIL_FROM: 'app@example.com', BREVO_URL: `http://127.0.0.1:${PORT + 1}/`, COLLEGE_EMAIL_ONLY: '1' }, stdio: ['ignore', 'pipe', 'inherit'] });
   await new Promise((ok, bad) => { server.stdout.once('data', ok); server.once('exit', bad); });
 });
 after(() => { server.kill(); brevo.close(); rmSync(dir, { recursive: true, force: true }); });
@@ -167,7 +169,7 @@ test('accounts, profiles, messages and notices', async t => {
       assert.equal(isPushAddress(bad), false, String(bad));
     assert.equal((await phys('POST', 'push', { address: 'https://localhost/x' })).status, 400);
     assert.equal(isPushAddress('https://web.push.apple.com/abc'), true);
-    const push = createPush(join(dir, 'k.json'), 'mailto:a@example.com');
+    const push = createPush(newPushKey(), 'mailto:a@example.com');
     const real = globalThis.fetch;
     let sent;
     globalThis.fetch = async (url, options) => { sent = { url, ...options }; return { ok: false, status: 410 }; };
@@ -181,7 +183,7 @@ test('accounts, profiles, messages and notices', async t => {
   });
   await t.test('by default any email can join, still with a code and staff code', async () => {
     const other = mkdtempSync(join(tmpdir(), 'gniot-test-'));
-    const open = spawn(process.execPath, [fileURLToPath(new URL('./index.mjs', import.meta.url))], { env: { ...process.env, PORT: PORT + 2, DATA_DIR: other, TEACHER_CODE: 'STAFF', BREVO_API_KEY: 'test-key', MAIL_FROM: 'app@example.com', BREVO_URL: `http://127.0.0.1:${PORT + 1}/`, COLLEGE_EMAIL_ONLY: '' }, stdio: ['ignore', 'pipe', 'inherit'] });
+    const open = spawn(process.execPath, [fileURLToPath(new URL('./index.mjs', import.meta.url))], { env: { ...process.env, PORT: PORT + 2, DATA_DIR: other, TEACHER_CODE: 'STAFF', DATABASE_URL, BREVO_API_KEY: 'test-key', MAIL_FROM: 'app@example.com', BREVO_URL: `http://127.0.0.1:${PORT + 1}/`, COLLEGE_EMAIL_ONLY: '' }, stdio: ['ignore', 'pipe', 'inherit'] });
     try {
       await new Promise((ok, bad) => { open.stdout.once('data', ok); open.once('exit', bad); });
       const post = async (path, body) => (await fetch(`http://127.0.0.1:${PORT + 2}/api/${path}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })).status;
@@ -196,7 +198,7 @@ test('accounts, profiles, messages and notices', async t => {
     } finally { open.kill(); await new Promise(ok => open.once('exit', ok)); rmSync(other, { recursive: true, force: true }); }
   });
   await t.test('health check is open', async () => {
-    assert.deepEqual((await client()('GET', 'health')).data, { ok: true, anyEmail: false });
+    assert.deepEqual((await client()('GET', 'health')).data, { ok: true, anyEmail: false, storage: process.env.TEST_DATABASE_URL ? 'postgres' : 'file' });
   });
   await t.test('other sites cannot post', async () => {
     assert.equal((await teacher('POST', `chats/${phys.id}`, { body: 'x' }, { origin: 'https://evil.example' })).status, 403);
