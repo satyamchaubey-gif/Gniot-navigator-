@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { LocationItem, LocationCategory, VerificationStatus } from '../../types/navigator';
-import { CATEGORIES, OFFICIAL_TOUR_URL } from '../../data/locations';
+import { CATEGORIES } from '../../data/locations';
 import { 
   X, 
   Database, 
@@ -35,6 +35,8 @@ export const DatabaseEditor: React.FC<DatabaseEditorProps> = ({
   const [searchFilter, setSearchFilter] = useState('');
   const [saveNotification, setSaveNotification] = useState(false);
 
+  const [positionNote, setPositionNote] = useState('');
+
   // Form State
   const [formData, setFormData] = useState<LocationItem>(
     selectedLoc || locations[0]
@@ -61,6 +63,19 @@ export const DatabaseEditor: React.FC<DatabaseEditorProps> = ({
     }));
   };
 
+  const useMyPosition = () => {
+    if (!window.isSecureContext || !navigator.geolocation) return setPositionNote('Live location only works over https.');
+    setPositionNote('Finding your position…');
+    navigator.geolocation.getCurrentPosition(
+      p => {
+        setFormData(prev => ({ ...prev, coordinates: { lat: +p.coords.latitude.toFixed(6), lng: +p.coords.longitude.toFixed(6) } }));
+        setPositionNote(`Position filled in, accurate to about ${Math.round(p.coords.accuracy)} m. Save to keep it.`);
+      },
+      () => setPositionNote('Could not get your position. Check that location is allowed.'),
+      { enableHighAccuracy: true, timeout: 20000 }
+    );
+  };
+
   const handleSaveCurrent = () => {
     const updated = locations.map(l => l.id === formData.id ? formData : l);
     // If it's a new item not in list
@@ -80,15 +95,10 @@ export const DatabaseEditor: React.FC<DatabaseEditorProps> = ({
       category: 'Academic & Classrooms',
       description: 'Newly registered campus location.',
       coordinates: { lat: 28.46118, lng: 77.49520 },
-      buildingId: 'BLOCK-NEW',
+      buildingId: newId,
       buildingName: 'Campus Block',
       floor: 'Ground Floor',
       roomNumber: null,
-      virtualTourAvailable: false,
-      tourSceneId: null,
-      tourPanoId: null,
-      tourNavigationPath: null,
-      permittedTourUrl: OFFICIAL_TOUR_URL,
       verificationStatus: 'unverified',
       facilities: ['Wi-Fi'],
       tags: ['new', 'facility']
@@ -135,10 +145,10 @@ export const DatabaseEditor: React.FC<DatabaseEditorProps> = ({
             </div>
             <div>
               <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                GNIOT Campus Location Database Editor
+                Correct campus places
               </h3>
               <p className="text-[11px] text-slate-500">
-                Manage verified coordinates, building IDs, tour scene mappings & accuracy
+                Changes are saved on this device only. Export the file to share them.
               </p>
             </div>
           </div>
@@ -170,9 +180,9 @@ export const DatabaseEditor: React.FC<DatabaseEditorProps> = ({
         </div>
 
         {/* Content Body: Split view (List on left, Edit Form on right) */}
-        <div className="flex-1 flex overflow-hidden">
+        <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
           {/* Left Column: Location List */}
-          <div className="w-72 border-r border-slate-200 dark:border-slate-800 flex flex-col bg-slate-50/50 dark:bg-slate-900/50">
+          <div className="h-48 shrink-0 md:h-auto md:w-72 border-b md:border-b-0 md:border-r border-slate-200 dark:border-slate-800 flex flex-col bg-slate-50/50 dark:bg-slate-900/50">
             {/* Search & Add */}
             <div className="p-3 border-b border-slate-200 dark:border-slate-800 space-y-2">
               <div className="relative">
@@ -240,7 +250,7 @@ export const DatabaseEditor: React.FC<DatabaseEditorProps> = ({
                     {saveNotification && (
                       <span className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold flex items-center space-x-1">
                         <Check className="w-4 h-4" />
-                        <span>Saved to Database!</span>
+                        <span>Saved on this device</span>
                       </span>
                     )}
                     <button
@@ -388,64 +398,9 @@ export const DatabaseEditor: React.FC<DatabaseEditorProps> = ({
                     </select>
                   </div>
 
-                  {/* Virtual Tour Toggle */}
-                  <div>
-                    <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">
-                      360° Virtual Tour Available
-                    </label>
-                    <div className="flex items-center space-x-2 pt-2">
-                      <input
-                        type="checkbox"
-                        checked={formData.virtualTourAvailable}
-                        onChange={(e) => handleInputChange('virtualTourAvailable', e.target.checked)}
-                        className="w-4 h-4 text-indigo-600 rounded"
-                      />
-                      <span className="text-xs font-semibold">
-                        {formData.virtualTourAvailable ? 'Yes (Scene in TourMkr)' : 'No'}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Tour Scene ID */}
-                  <div>
-                    <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">
-                      Tour Scene Identifier
-                    </label>
-                    <input
-                      type="text"
-                      value={formData.tourSceneId || ''}
-                      onChange={(e) => handleInputChange('tourSceneId', e.target.value || null)}
-                      placeholder="e.g. 9555, 6786, aerial-block-a"
-                      className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none font-mono"
-                    />
-                  </div>
-
-                  {/* Tour Pano ID */}
-                  <div>
-                    <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">
-                      Tour Pano ID (Marzipano)
-                    </label>
-                    <input
-                      type="number"
-                      value={formData.tourPanoId || ''}
-                      onChange={(e) => handleInputChange('tourPanoId', e.target.value ? parseInt(e.target.value) : null)}
-                      placeholder="e.g. 45193541"
-                      className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none font-mono"
-                    />
-                  </div>
-
-                  {/* Tour Navigation Path */}
                   <div className="md:col-span-2">
-                    <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">
-                      In-Tour Navigation Breadcrumb Guidance
-                    </label>
-                    <input
-                      type="text"
-                      value={formData.tourNavigationPath || ''}
-                      onChange={(e) => handleInputChange('tourNavigationPath', e.target.value || null)}
-                      placeholder="e.g. Tour Menu > GIMS - PGDM > Podcast Room"
-                      className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none"
-                    />
+                    <button type="button" className="btn-quiet" onClick={useMyPosition}>Use my current position</button>
+                    {positionNote && <p role="status" className="mt-1.5 text-sm text-muted">{positionNote}</p>}
                   </div>
 
                   {/* Description */}

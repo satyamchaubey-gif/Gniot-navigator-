@@ -1,7 +1,5 @@
 import { LocationItem } from '../types/navigator';
 
-export const OFFICIAL_TOUR_URL = 'https://tourmkr.com/F1P7AheSeA';
-export const OFFICIAL_GNIOT_PAGE = 'https://www.gniotgroup.edu.in/virtual-tour/';
 
 export const CAMPUS_CENTER: [number, number] = [28.4611819, 77.4952026];
 
@@ -14,27 +12,6 @@ export const GNIOT_BOUNDARY_COORDINATES: [number, number][] = [
 
 export const INITIAL_LOCATIONS: LocationItem[] = [
   {
-    id: 'aerial-view',
-    name: 'Aerial View',
-    category: 'Campus Grounds',
-    description: 'High-altitude 360° drone panorama capturing the complete GNIOT campus layout, academic blocks, hostels, and surrounding Knowledge Park II educational hub.',
-    coordinates: { lat: 28.46118, lng: 77.49520 },
-    buildingId: 'CAMPUS-AERIAL',
-    buildingName: 'Campus Skyview',
-    floor: 'Aerial (Drone Alt: 60m)',
-    roomNumber: null,
-    virtualTourAvailable: true,
-    tourSceneId: '6786',
-    tourPanoId: 45200944,
-    tourNavigationPath: 'Tour Menu > Aerial View',
-    tourCameraAngles: { theta: 288.89, phi: -29.72, fov: 82.96 },
-    permittedTourUrl: OFFICIAL_TOUR_URL,
-    verificationStatus: 'verified',
-    facilities: ['Drone Panorama', 'Campus Hotspot Pins', 'Surrounding Metro Overview'],
-    tags: ['aerial', 'drone', 'campus view', 'overview', 'skyview', 'birds eye'],
-    iconType: 'drone'
-  },
-  {
     id: 'entrance-gate',
     name: 'Entrance',
     category: 'Entrances & Gates',
@@ -44,37 +21,37 @@ export const INITIAL_LOCATIONS: LocationItem[] = [
     buildingName: 'Main Entrance Gate',
     floor: 'Ground Level',
     roomNumber: 'Security Post 1',
-    virtualTourAvailable: true,
-    tourSceneId: '2434',
-    tourPanoId: 45193503,
-    tourNavigationPath: 'Tour Menu > Entrance',
-    tourCameraAngles: { theta: 2.43, phi: -0.87, fov: 78.0 },
-    permittedTourUrl: OFFICIAL_TOUR_URL,
-    verificationStatus: 'verified',
+    verificationStatus: 'campus_level',
     facilities: ['Security Checkpoint', 'Visitor Log Desk', 'Barrier Gate', 'Pedestrian Walkway'],
-    tags: ['gate', 'entry', 'main entrance', 'security', 'entrance', 'front'],
-    iconType: 'gate'
+    tags: ['gate', 'entry', 'main entrance', 'security', 'entrance', 'front']
   },
   {
     id: 'exit-gate',
     name: 'Exit Gate',
     category: 'Entrances & Gates',
     description: 'Designated outbound security gate ensuring streamlined traffic management along the campus perimeter frontage.',
-    coordinates: { lat: 28.46180, lng: 77.49435 },
+    coordinates: { lat: 28.46185, lng: 77.49415 },
     buildingId: 'GATE-02',
     buildingName: 'North Exit Gate',
     floor: 'Ground Level',
     roomNumber: 'Security Post 2',
-    virtualTourAvailable: true,
-    tourSceneId: '2298',
-    tourPanoId: 45193504,
-    tourNavigationPath: 'Tour Menu > Exit Gate',
-    tourCameraAngles: { theta: 359.18, phi: -1.32, fov: 78.0 },
-    permittedTourUrl: OFFICIAL_TOUR_URL,
     verificationStatus: 'verified',
     facilities: ['Dedicated Vehicle Exit', 'Speed Breakers', 'Perimeter CCTV'],
-    tags: ['exit', 'gate', 'north gate', 'outbound'],
-    iconType: 'gate'
+    tags: ['exit', 'gate', 'north gate', 'outbound']
+  },
+  {
+    id: 'east-gate',
+    name: 'East Gate',
+    category: 'Entrances & Gates',
+    description: 'Gate on the APJ Abdul Kalam Road side of campus, the closest one to the metro station.',
+    coordinates: { lat: 28.46076, lng: 77.49643 },
+    buildingId: 'GATE-03',
+    buildingName: 'East Gate',
+    floor: null,
+    roomNumber: null,
+    verificationStatus: 'verified',
+    facilities: [],
+    tags: ['gate', 'entry', 'exit', 'metro side']
   },
   {
     id: 'reception',
@@ -86,16 +63,9 @@ export const INITIAL_LOCATIONS: LocationItem[] = [
     buildingName: 'Administrative Block A',
     floor: 'Ground Floor',
     roomNumber: 'A-G01',
-    virtualTourAvailable: true,
-    tourSceneId: '7083',
-    tourPanoId: 45193512,
-    tourNavigationPath: 'Tour Menu > Reception',
-    tourCameraAngles: { theta: 4.48, phi: 0.10, fov: 82.96 },
-    permittedTourUrl: OFFICIAL_TOUR_URL,
-    verificationStatus: 'verified',
+    verificationStatus: 'campus_level',
     facilities: ['Visitor Lounge', 'Information Desk', 'Admissions Inquiry', 'Directory Display'],
-    tags: ['reception', 'help desk', 'admin', 'admissions', 'enquiry', 'visitor desk'],
-    iconType: 'info'
+    tags: ['reception', 'help desk', 'admin', 'admissions', 'enquiry', 'visitor desk']
   },
   {
     id: 'outreach-cell',
@@ -107,20 +77,13 @@ export const INITIAL_LOCATIONS: LocationItem[] = [
     buildingName: 'Administrative Block A',
     floor: 'Ground Floor',
     roomNumber: 'A-G04',
-    virtualTourAvailable: true,
-    tourSceneId: '3938',
-    tourPanoId: 45193509,
-    tourNavigationPath: 'Tour Menu > Outreach Cell',
-    tourCameraAngles: { theta: 0.17, phi: 0.33, fov: 82.96 },
-    permittedTourUrl: OFFICIAL_TOUR_URL,
-    verificationStatus: 'verified',
+    verificationStatus: 'campus_level',
     facilities: ['Counseling Desks', 'Corporate Liaison Office', 'Media Resources'],
-    tags: ['outreach', 'admissions', 'counseling', 'corporate relations', 'cell'],
-    iconType: 'briefcase'
+    tags: ['outreach', 'admissions', 'counseling', 'corporate relations', 'cell']
   },
   {
     id: 'campus-view',
-    name: 'Campus View',
+    name: 'Central Lawn',
     category: 'Campus Grounds',
     description: 'Central landscaped promenade and academic boulevard connecting Block A, Block B, the Central Library, and students recreational lawns.',
     coordinates: { lat: 28.46115, lng: 77.49515 },
@@ -128,16 +91,9 @@ export const INITIAL_LOCATIONS: LocationItem[] = [
     buildingName: 'Central Academic Quad',
     floor: 'Ground Level',
     roomNumber: null,
-    virtualTourAvailable: true,
-    tourSceneId: '6560',
-    tourPanoId: 45193505,
-    tourNavigationPath: 'Tour Menu > Campus View',
-    tourCameraAngles: { theta: 234.94, phi: -1.15, fov: 82.96 },
-    permittedTourUrl: OFFICIAL_TOUR_URL,
-    verificationStatus: 'verified',
+    verificationStatus: 'campus_level',
     facilities: ['Open-air Courtyard', 'Benches & Walkways', 'Lush Green Lawns', 'Event Open Space'],
-    tags: ['campus', 'lawn', 'garden', 'walkway', 'quad', 'view'],
-    iconType: 'map-pin'
+    tags: ['campus', 'lawn', 'garden', 'walkway', 'quad', 'view']
   },
   {
     id: 'educational-center',
@@ -149,16 +105,9 @@ export const INITIAL_LOCATIONS: LocationItem[] = [
     buildingName: 'Academic Block B',
     floor: 'Ground Floor',
     roomNumber: 'B-G10',
-    virtualTourAvailable: true,
-    tourSceneId: '5659',
-    tourPanoId: 45193522,
-    tourNavigationPath: 'Tour Menu > Educational Center',
-    tourCameraAngles: { theta: 4.64, phi: 4.10, fov: 82.96 },
-    permittedTourUrl: OFFICIAL_TOUR_URL,
-    verificationStatus: 'verified',
+    verificationStatus: 'campus_level',
     facilities: ['Collaborative Classrooms', 'Smart AV Setup', 'Faculty Hub', 'Student Advising'],
-    tags: ['education', 'academic center', 'learning', 'center', 'study'],
-    iconType: 'school'
+    tags: ['education', 'academic center', 'learning', 'center', 'study']
   },
   {
     id: 'board-room',
@@ -170,16 +119,9 @@ export const INITIAL_LOCATIONS: LocationItem[] = [
     buildingName: 'Administrative Block A',
     floor: '1st Floor',
     roomNumber: 'A-102',
-    virtualTourAvailable: true,
-    tourSceneId: '4007',
-    tourPanoId: 45193530,
-    tourNavigationPath: 'Tour Menu > Board Room',
-    tourCameraAngles: { theta: 1.81, phi: 1.67, fov: 82.96 },
-    permittedTourUrl: OFFICIAL_TOUR_URL,
-    verificationStatus: 'verified',
+    verificationStatus: 'campus_level',
     facilities: ['Executive Conference Table', 'Video Conferencing System', 'Acoustic Wall Paneling', 'Projection Array'],
-    tags: ['board room', 'executive', 'meeting', 'conference', 'administration', 'governing'],
-    iconType: 'users'
+    tags: ['board room', 'executive', 'meeting', 'conference', 'administration', 'governing']
   },
   {
     id: 'classroom',
@@ -191,16 +133,9 @@ export const INITIAL_LOCATIONS: LocationItem[] = [
     buildingName: 'Academic Block B',
     floor: '2nd Floor',
     roomNumber: 'B-204',
-    virtualTourAvailable: true,
-    tourSceneId: '4108',
-    tourPanoId: 45193540,
-    tourNavigationPath: 'Tour Menu > Class Room',
-    tourCameraAngles: { theta: 2.00, phi: -0.73, fov: 82.96 },
-    permittedTourUrl: OFFICIAL_TOUR_URL,
-    verificationStatus: 'verified',
+    verificationStatus: 'campus_level',
     facilities: ['Digital Smart Board', 'High Lumen Projector', 'Ergonomic Tiered Desks', 'Wi-Fi 6 Access'],
-    tags: ['classroom', 'lecture hall', 'class', 'teaching', 'study room', 'lecture'],
-    iconType: 'book-open'
+    tags: ['classroom', 'lecture hall', 'class', 'teaching', 'study room', 'lecture']
   },
   {
     id: 'shriram-library',
@@ -212,16 +147,9 @@ export const INITIAL_LOCATIONS: LocationItem[] = [
     buildingName: 'Shriram Central Library',
     floor: 'Ground & 1st Floor',
     roomNumber: 'LIB-MAIN',
-    virtualTourAvailable: true,
-    tourSceneId: '6607',
-    tourPanoId: 45193525,
-    tourNavigationPath: 'Tour Menu > Shriram Library > Reception',
-    tourCameraAngles: { theta: 9.95, phi: -0.69, fov: 82.96 },
-    permittedTourUrl: OFFICIAL_TOUR_URL,
-    verificationStatus: 'verified',
+    verificationStatus: 'campus_level',
     facilities: ['100k+ Books & Volumes', 'DELNET Digital Catalog', 'RFID Circulation', 'Librarian Helpdesk'],
-    tags: ['library', 'shriram', 'books', 'journals', 'digital library', 'reading'],
-    iconType: 'library'
+    tags: ['library', 'shriram', 'books', 'journals', 'digital library', 'reading']
   },
   {
     id: 'reading-room',
@@ -233,16 +161,9 @@ export const INITIAL_LOCATIONS: LocationItem[] = [
     buildingName: 'Shriram Central Library',
     floor: '1st Floor',
     roomNumber: 'LIB-104',
-    virtualTourAvailable: true,
-    tourSceneId: '9696',
-    tourPanoId: 45193524,
-    tourNavigationPath: 'Tour Menu > Shriram Library > Reading Room',
-    tourCameraAngles: { theta: 0.34, phi: -0.76, fov: 82.96 },
-    permittedTourUrl: OFFICIAL_TOUR_URL,
-    verificationStatus: 'verified',
+    verificationStatus: 'campus_level',
     facilities: ['Silent Study Zones', 'Individual Power Outlets', 'Reference Dictionaries', 'Spacious Desks'],
-    tags: ['reading room', 'silent study', 'library', 'study space', 'research hall'],
-    iconType: 'book-open'
+    tags: ['reading room', 'silent study', 'library', 'study space', 'research hall']
   },
   {
     id: 'ai-computer-lab',
@@ -254,16 +175,9 @@ export const INITIAL_LOCATIONS: LocationItem[] = [
     buildingName: 'Academic Block C (Computing Sciences)',
     floor: '3rd Floor',
     roomNumber: 'C-312',
-    virtualTourAvailable: true,
-    tourSceneId: '9555',
-    tourPanoId: 45193541,
-    tourNavigationPath: 'Tour Menu > AI Computer Lab',
-    tourCameraAngles: { theta: 28.48, phi: 2.54, fov: 82.96 },
-    permittedTourUrl: OFFICIAL_TOUR_URL,
-    verificationStatus: 'verified',
+    verificationStatus: 'campus_level',
     facilities: ['NVIDIA GPU Workstations', 'High-Speed Fiber Gigabit LAN', 'Python & PyTorch Environments', 'Dual-Monitor Setups'],
-    tags: ['ai', 'artificial intelligence', 'computer lab', 'gpu', 'coding', 'machine learning', 'lab'],
-    iconType: 'cpu'
+    tags: ['ai', 'artificial intelligence', 'computer lab', 'gpu', 'coding', 'machine learning', 'lab']
   },
   {
     id: 'moot-court',
@@ -275,16 +189,9 @@ export const INITIAL_LOCATIONS: LocationItem[] = [
     buildingName: 'Law & Governance Wing (Block B)',
     floor: '1st Floor',
     roomNumber: 'B-115',
-    virtualTourAvailable: true,
-    tourSceneId: '9483',
-    tourPanoId: 45193543,
-    tourNavigationPath: 'Tour Menu > Moot Court',
-    tourCameraAngles: { theta: 183.08, phi: -3.26, fov: 82.96 },
-    permittedTourUrl: OFFICIAL_TOUR_URL,
-    verificationStatus: 'verified',
+    verificationStatus: 'campus_level',
     facilities: ['Judicial Bench & Witness Box', 'Advocate Podiums', 'Acoustic Sound System', 'Public Gallery'],
-    tags: ['moot court', 'law', 'courtroom', 'legal', 'advocate', 'trial simulation'],
-    iconType: 'scale'
+    tags: ['moot court', 'law', 'courtroom', 'legal', 'advocate', 'trial simulation']
   },
   {
     id: 'seminar-hall',
@@ -296,16 +203,9 @@ export const INITIAL_LOCATIONS: LocationItem[] = [
     buildingName: 'Administrative Block A (Auditorium Annex)',
     floor: 'Ground Floor',
     roomNumber: 'AUD-01',
-    virtualTourAvailable: true,
-    tourSceneId: '6496',
-    tourPanoId: 45193528,
-    tourNavigationPath: 'Tour Menu > Seminar Hall',
-    tourCameraAngles: { theta: 2.14, phi: -10.29, fov: 78.0 },
-    permittedTourUrl: OFFICIAL_TOUR_URL,
-    verificationStatus: 'verified',
+    verificationStatus: 'campus_level',
     facilities: ['350+ Seating Capacity', 'Surround Sound System', 'Stage Lighting Truss', 'Dual HD Projection'],
-    tags: ['seminar hall', 'auditorium', 'hall', 'guest lecture', 'conference', 'stage'],
-    iconType: 'mic'
+    tags: ['seminar hall', 'auditorium', 'hall', 'guest lecture', 'conference', 'stage']
   },
   {
     id: 'gims-pgdm',
@@ -317,20 +217,13 @@ export const INITIAL_LOCATIONS: LocationItem[] = [
     buildingName: 'GIMS Management Block',
     floor: 'Ground to 4th Floor',
     roomNumber: 'GIMS Complex',
-    virtualTourAvailable: true,
-    tourSceneId: '5024',
-    tourPanoId: 45193511,
-    tourNavigationPath: 'Tour Menu > GIMS - PGDM > PGDM Building',
-    tourCameraAngles: { theta: 270.06, phi: -1.77, fov: 82.96 },
-    permittedTourUrl: OFFICIAL_TOUR_URL,
-    verificationStatus: 'verified',
+    verificationStatus: 'campus_level',
     facilities: ['Executive Lounges', 'Case Study Classrooms', 'Incubation Center', 'Management Library'],
-    tags: ['gims', 'pgdm', 'mba', 'business school', 'management', 'postgraduate'],
-    iconType: 'building'
+    tags: ['gims', 'pgdm', 'mba', 'business school', 'management', 'postgraduate']
   },
   {
     id: 'main-entrance-pgdm',
-    name: 'Main Entrance',
+    name: 'GIMS Entrance',
     category: 'Entrances & Gates',
     description: 'Grand entrance portico to the GIMS PGDM Business School block, welcoming management students and corporate recruiters.',
     coordinates: { lat: 28.46170, lng: 77.49570 },
@@ -338,16 +231,9 @@ export const INITIAL_LOCATIONS: LocationItem[] = [
     buildingName: 'GIMS Management Block',
     floor: 'Ground Level',
     roomNumber: 'GIMS-G01',
-    virtualTourAvailable: true,
-    tourSceneId: '2592',
-    tourPanoId: 45193503,
-    tourNavigationPath: 'Tour Menu > GIMS - PGDM > Main Entrance',
-    tourCameraAngles: { theta: 1.47, phi: -0.71, fov: 78.0 },
-    permittedTourUrl: OFFICIAL_TOUR_URL,
-    verificationStatus: 'verified',
+    verificationStatus: 'campus_level',
     facilities: ['Portico Canopy', 'Wheelchair Ramp', 'GIMS Directory Display'],
-    tags: ['main entrance', 'pgdm entrance', 'gims entrance', 'entry'],
-    iconType: 'door-open'
+    tags: ['main entrance', 'pgdm entrance', 'gims entrance', 'entry']
   },
   {
     id: 'pgdm-building',
@@ -359,16 +245,9 @@ export const INITIAL_LOCATIONS: LocationItem[] = [
     buildingName: 'GIMS Management Block',
     floor: '1st - 4th Floors',
     roomNumber: 'PGDM Wing',
-    virtualTourAvailable: true,
-    tourSceneId: '2409',
-    tourPanoId: 45193511,
-    tourNavigationPath: 'Tour Menu > GIMS - PGDM > PGDM Building',
-    tourCameraAngles: { theta: 270.06, phi: -1.77, fov: 82.96 },
-    permittedTourUrl: OFFICIAL_TOUR_URL,
-    verificationStatus: 'verified',
+    verificationStatus: 'campus_level',
     facilities: ['Harvard Case Study Layout', 'High Speed Wi-Fi', 'Faculty Research Suites'],
-    tags: ['pgdm building', 'gims', 'management building', 'academic building'],
-    iconType: 'building-2'
+    tags: ['pgdm building', 'gims', 'management building', 'academic building']
   },
   {
     id: 'podcast-room',
@@ -380,20 +259,13 @@ export const INITIAL_LOCATIONS: LocationItem[] = [
     buildingName: 'GIMS Management Block',
     floor: '2nd Floor',
     roomNumber: 'GIMS-208',
-    virtualTourAvailable: true,
-    tourSceneId: '3573',
-    tourPanoId: 45193538,
-    tourNavigationPath: 'Tour Menu > GIMS - PGDM > Podcast Room',
-    tourCameraAngles: { theta: 2.46, phi: -2.37, fov: 78.0 },
-    permittedTourUrl: OFFICIAL_TOUR_URL,
-    verificationStatus: 'verified',
+    verificationStatus: 'campus_level',
     facilities: ['Soundproof Acoustic Booth', 'Shure & Røde Microphones', 'Broadcast Audio Mixer', 'Video Podcasting Backdrop'],
-    tags: ['podcast', 'recording studio', 'audio', 'media', 'soundproof', 'broadcast'],
-    iconType: 'radio'
+    tags: ['podcast', 'recording studio', 'audio', 'media', 'soundproof', 'broadcast']
   },
   {
     id: 'computer-lab-pgdm',
-    name: 'Computer Lab',
+    name: 'GIMS Computer Lab',
     category: 'Specialized Labs',
     description: 'Advanced business analytics and information systems computing lab equipped with statistical software (SPSS, Tableau, R, Python) for PGDM scholars.',
     coordinates: { lat: 28.46175, lng: 77.49600 },
@@ -401,16 +273,9 @@ export const INITIAL_LOCATIONS: LocationItem[] = [
     buildingName: 'GIMS Management Block',
     floor: '1st Floor',
     roomNumber: 'GIMS-106',
-    virtualTourAvailable: true,
-    tourSceneId: '4976',
-    tourPanoId: 45193533,
-    tourNavigationPath: 'Tour Menu > GIMS - PGDM > Computer Lab',
-    tourCameraAngles: { theta: 1.02, phi: -13.63, fov: 82.96 },
-    permittedTourUrl: OFFICIAL_TOUR_URL,
-    verificationStatus: 'verified',
+    verificationStatus: 'campus_level',
     facilities: ['Analytics Workstations', 'Bloomberg/Statista Terminal Access', 'Network Printing'],
-    tags: ['computer lab', 'analytics', 'data lab', 'it lab', 'computers'],
-    iconType: 'monitor'
+    tags: ['computer lab', 'analytics', 'data lab', 'it lab', 'computers']
   },
   {
     id: 'music-room',
@@ -422,16 +287,9 @@ export const INITIAL_LOCATIONS: LocationItem[] = [
     buildingName: 'GIMS Cultural Center',
     floor: 'Lower Ground Level',
     roomNumber: 'CULT-02',
-    virtualTourAvailable: true,
-    tourSceneId: '2703',
-    tourPanoId: 45193531,
-    tourNavigationPath: 'Tour Menu > GIMS - PGDM > Music Room',
-    tourCameraAngles: { theta: 355.65, phi: -14.79, fov: 82.96 },
-    permittedTourUrl: OFFICIAL_TOUR_URL,
-    verificationStatus: 'verified',
+    verificationStatus: 'campus_level',
     facilities: ['Acoustic & Electric Guitars', 'Drum Kit', 'Synthesizer Keyboards', 'Vocal Amplifiers'],
-    tags: ['music', 'cultural', 'instruments', 'rehearsal', 'arts', 'club'],
-    iconType: 'music'
+    tags: ['music', 'cultural', 'instruments', 'rehearsal', 'arts', 'club']
   },
   {
     id: 'chemistry-lab',
@@ -443,16 +301,9 @@ export const INITIAL_LOCATIONS: LocationItem[] = [
     buildingName: 'Academic Block B (Applied Sciences)',
     floor: '1st Floor',
     roomNumber: 'B-108',
-    virtualTourAvailable: true,
-    tourSceneId: '3078',
-    tourPanoId: 47304049,
-    tourNavigationPath: 'Tour Menu > GIMS - PGDM > Chemistry Lab',
-    tourCameraAngles: { theta: 0.13, phi: 1.87, fov: 82.96 },
-    permittedTourUrl: OFFICIAL_TOUR_URL,
-    verificationStatus: 'verified',
+    verificationStatus: 'campus_level',
     facilities: ['Fume Hood', 'Spectrophotometer', 'Safety Eyewash Station', 'Reagent Racks'],
-    tags: ['chemistry', 'lab', 'science', 'engineering lab', 'experiments'],
-    iconType: 'flask-conical'
+    tags: ['chemistry', 'lab', 'science', 'engineering lab', 'experiments']
   },
   {
     id: 'hostel-complex',
@@ -464,16 +315,9 @@ export const INITIAL_LOCATIONS: LocationItem[] = [
     buildingName: 'Student Hostels (Boys & Girls Blocks)',
     floor: 'Floors 1 - 6',
     roomNumber: 'Hostel Wings',
-    virtualTourAvailable: true,
-    tourSceneId: '2322',
-    tourPanoId: 47335730,
-    tourNavigationPath: 'Tour Menu > Hostel',
-    tourCameraAngles: { theta: 18.96, phi: 9.90, fov: 93.01 },
-    permittedTourUrl: OFFICIAL_TOUR_URL,
-    verificationStatus: 'verified',
+    verificationStatus: 'campus_level',
     facilities: ['Double & Triple Sharing Rooms', 'Mess & Dining Hall', 'Gymnasium', 'Recreation Room', '24/7 Warden Security'],
-    tags: ['hostel', 'residence', 'accommodation', 'boys hostel', 'girls hostel', 'dorm', 'rooms'],
-    iconType: 'home'
+    tags: ['hostel', 'residence', 'accommodation', 'boys hostel', 'girls hostel', 'dorm', 'rooms']
   },
   {
     id: 'block-a',
@@ -485,16 +329,9 @@ export const INITIAL_LOCATIONS: LocationItem[] = [
     buildingName: 'Engineering Block A',
     floor: 'Ground to 4th Floor',
     roomNumber: 'Block A Wings',
-    virtualTourAvailable: true,
-    tourSceneId: 'aerial-block-a',
-    tourPanoId: 45200944,
-    tourNavigationPath: 'Tour Aerial View > Hotspot "Block- A"',
-    tourCameraAngles: { theta: -70.47, phi: -36.94, fov: 82.96 },
-    permittedTourUrl: OFFICIAL_TOUR_URL,
-    verificationStatus: 'verified',
+    verificationStatus: 'campus_level',
     facilities: ['Directorate', 'Dean Academics', 'ECE & CSE Departments', 'Central Auditoriums'],
-    tags: ['block a', 'engineering', 'admin block', 'academic block'],
-    iconType: 'building'
+    tags: ['block a', 'engineering', 'admin block', 'academic block']
   },
   {
     id: 'block-b',
@@ -506,16 +343,9 @@ export const INITIAL_LOCATIONS: LocationItem[] = [
     buildingName: 'Academic Block B',
     floor: 'Ground to 4th Floor',
     roomNumber: 'Block B Wings',
-    virtualTourAvailable: true,
-    tourSceneId: 'aerial-block-b',
-    tourPanoId: 45200944,
-    tourNavigationPath: 'Tour Aerial View > Hotspot "Block-B"',
-    tourCameraAngles: { theta: -88.37, phi: -28.27, fov: 82.96 },
-    permittedTourUrl: OFFICIAL_TOUR_URL,
-    verificationStatus: 'verified',
+    verificationStatus: 'campus_level',
     facilities: ['Mechanical & Civil Wings', 'Smart Classrooms', 'Applied Sciences Labs'],
-    tags: ['block b', 'engineering', 'classrooms', 'labs'],
-    iconType: 'building'
+    tags: ['block b', 'engineering', 'classrooms', 'labs']
   },
   {
     id: 'block-c',
@@ -527,16 +357,9 @@ export const INITIAL_LOCATIONS: LocationItem[] = [
     buildingName: 'Computing Block C',
     floor: 'Ground to 4th Floor',
     roomNumber: 'Block C Wings',
-    virtualTourAvailable: true,
-    tourSceneId: 'aerial-block-c',
-    tourPanoId: 45200944,
-    tourNavigationPath: 'Tour Aerial View > Hotspot "Block- C"',
-    tourCameraAngles: { theta: 304.72, phi: -26.48, fov: 82.96 },
-    permittedTourUrl: OFFICIAL_TOUR_URL,
-    verificationStatus: 'verified',
+    verificationStatus: 'campus_level',
     facilities: ['High Performance Computing Hub', 'AI Research Lab', 'Project Development Rooms'],
-    tags: ['block c', 'cs', 'it', 'computing', 'coding'],
-    iconType: 'building'
+    tags: ['block c', 'cs', 'it', 'computing', 'coding']
   },
   {
     id: 'block-d',
@@ -548,16 +371,9 @@ export const INITIAL_LOCATIONS: LocationItem[] = [
     buildingName: 'Research Block D',
     floor: 'Ground to 4th Floor',
     roomNumber: 'Block D Wings',
-    virtualTourAvailable: true,
-    tourSceneId: 'aerial-block-d',
-    tourPanoId: 45200944,
-    tourNavigationPath: 'Tour Aerial View > Hotspot "Block-D"',
-    tourCameraAngles: { theta: -71.08, phi: -17.62, fov: 82.96 },
-    permittedTourUrl: OFFICIAL_TOUR_URL,
-    verificationStatus: 'verified',
+    verificationStatus: 'campus_level',
     facilities: ['Robotics Lab', 'Maker Space', 'Idea Incubation Lab'],
-    tags: ['block d', 'robotics', 'research', 'innovation'],
-    iconType: 'building'
+    tags: ['block d', 'robotics', 'research', 'innovation']
   },
   {
     id: 'gips-block',
@@ -569,16 +385,9 @@ export const INITIAL_LOCATIONS: LocationItem[] = [
     buildingName: 'GIPS Professional Studies Block',
     floor: 'Ground to 3rd Floor',
     roomNumber: 'GIPS Wings',
-    virtualTourAvailable: true,
-    tourSceneId: 'aerial-gips',
-    tourPanoId: 45200944,
-    tourNavigationPath: 'Tour Aerial View > Hotspot "GIPS -Block"',
-    tourCameraAngles: { theta: -48.78, phi: -13.32, fov: 82.96 },
-    permittedTourUrl: OFFICIAL_TOUR_URL,
-    verificationStatus: 'verified',
+    verificationStatus: 'campus_level',
     facilities: ['BCA Labs', 'Commerce Seminar Rooms', 'Language Lab'],
-    tags: ['gips', 'professional studies', 'bca', 'bba', 'commerce'],
-    iconType: 'graduation-cap'
+    tags: ['gips', 'professional studies', 'bca', 'bba', 'commerce']
   },
   {
     id: 'canteen',
@@ -590,37 +399,23 @@ export const INITIAL_LOCATIONS: LocationItem[] = [
     buildingName: 'Campus Cafeteria & Food Court',
     floor: 'Ground Floor',
     roomNumber: 'Cafeteria Hub',
-    virtualTourAvailable: true,
-    tourSceneId: 'aerial-canteen',
-    tourPanoId: 45200944,
-    tourNavigationPath: 'Tour Aerial View > Hotspot "Canteen "',
-    tourCameraAngles: { theta: 293.86, phi: -70.71, fov: 82.96 },
-    permittedTourUrl: OFFICIAL_TOUR_URL,
-    verificationStatus: 'verified',
+    verificationStatus: 'campus_level',
     facilities: ['Hygienic Kitchen', 'Vegetarian & Multi-Cuisine Menu', 'Beverage Counter', 'Indoor & Outdoor Seating'],
-    tags: ['canteen', 'food', 'cafeteria', 'coffee', 'lunch', 'dining', 'snacks'],
-    iconType: 'utensils'
+    tags: ['canteen', 'food', 'cafeteria', 'coffee', 'lunch', 'dining', 'snacks']
   },
   {
     id: 'metro-station-kp2',
     name: 'Metro Station - Knowledge Park 2',
     category: 'Transit & Connectivity',
     description: 'Knowledge Park II Metro Station on the Noida Metro Aqua Line, providing rapid transit connectivity from Noida Sector 51 and Greater Noida Depot.',
-    coordinates: { lat: 28.45900, lng: 77.49800 },
+    coordinates: { lat: 28.457004, lng: 77.500252 },
     buildingId: 'METRO-KP2',
     buildingName: 'Noida Metro Aqua Line',
     floor: 'Elevated Concourse',
     roomNumber: null,
-    virtualTourAvailable: true,
-    tourSceneId: 'aerial-metro',
-    tourPanoId: 45200944,
-    tourNavigationPath: 'Tour Aerial View > Hotspot "Metro Station - Knowledge Park 2"',
-    tourCameraAngles: { theta: 147.70, phi: -4.35, fov: 82.96 },
-    permittedTourUrl: OFFICIAL_TOUR_URL,
     verificationStatus: 'verified',
     facilities: ['Direct E-Rickshaw & Auto Stand to GNIOT', 'Metro Smart Card Entry', 'Lifts & Escalators'],
-    tags: ['metro', 'transit', 'subway', 'knowledge park 2', 'train', 'connectivity', 'aqua line'],
-    iconType: 'train'
+    tags: ['metro', 'transit', 'subway', 'knowledge park 2', 'train', 'connectivity', 'aqua line']
   }
 ];
 

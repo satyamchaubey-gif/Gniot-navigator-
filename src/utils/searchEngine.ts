@@ -23,15 +23,33 @@ const SYNONYMS: Record<string, string[]> = {
   'cafe': ['canteen', 'cafeteria'],
   'lunch': ['canteen', 'cafeteria'],
   'hostel': ['hostel', 'residence', 'dorm', 'rooms', 'accommodation'],
-  'room': ['reading room', 'podcast room', 'music room', 'classroom', 'board room'],
   'entrance': ['entrance', 'main entrance', 'gate-01', 'main gate'],
   'gate': ['entrance', 'exit gate', 'main entrance'],
   'mba': ['gims pgdm', 'pgdm building', 'computer lab'],
   'management': ['gims pgdm', 'pgdm building'],
   'books': ['shriram library', 'reading room'],
-  'drone': ['aerial view', 'skyview'],
   'metro': ['metro station - knowledge park 2', 'transit']
 };
+
+/** One wrong, missing, extra or swapped letter, e.g. "libary" for "library". */
+function isOneEditAway(a: string, b: string): boolean {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  const restA = a.slice(i), restB = b.slice(i);
+  return restA.slice(1) === restB.slice(1) || restA.slice(1) === restB || restA === restB.slice(1)
+    || (restA[0] === restB[1] && restA[1] === restB[0] && restA.slice(2) === restB.slice(2));
+}
+
+function correctSpelling(token: string, vocabulary: Set<string>): string {
+  if (token.length < 5 || [...vocabulary].some(w => w.startsWith(token))) return token;
+  return [...vocabulary].find(w => w.length >= 5 && isOneEditAway(token, w)) ?? token;
+}
+
+/** Short words must match whole words ("bus" is not "business"); longer ones match word starts. */
+function hasWord(text: string, token: string): boolean {
+  return text.split(/[^a-z0-9]+/).some(w => (token.length < 4 ? w === token : w.startsWith(token))) || (token.includes('-') && text.includes(token));
+}
 
 export function performNaturalSearch(query: string, locations: LocationItem[]): SearchResult[] {
   const trimmed = query.trim().toLowerCase();
@@ -46,7 +64,9 @@ export function performNaturalSearch(query: string, locations: LocationItem[]): 
     .filter(Boolean);
 
   const meaningfulTokens = rawTokens.filter(t => !STOP_WORDS.has(t));
-  const searchTokens = meaningfulTokens.length > 0 ? meaningfulTokens : rawTokens;
+  const vocabulary = new Set(Object.keys(SYNONYMS));
+  for (const l of locations) `${l.name} ${l.tags.join(' ')}`.toLowerCase().split(/[^a-z0-9]+/).forEach(w => vocabulary.add(w));
+  const searchTokens = (meaningfulTokens.length > 0 ? meaningfulTokens : rawTokens).map(t => correctSpelling(t, vocabulary));
 
   // Expand with synonyms
   const expandedTokens = new Set<string>(searchTokens);
@@ -84,23 +104,23 @@ export function performNaturalSearch(query: string, locations: LocationItem[]): 
 
     // 2. Token evaluation
     for (const token of searchTokens) {
-      if (nameLower.includes(token)) {
+      if (hasWord(nameLower, token)) {
         score += 25;
         if (!matchReason) matchReason = `Matched name '${token}'`;
       }
-      if (tagsLower.some(t => t.includes(token))) {
+      if (tagsLower.some(t => hasWord(t, token))) {
         score += 20;
         if (!matchReason) matchReason = `Matched tag '${token}'`;
       }
-      if (bldgLower.includes(token)) {
+      if (hasWord(bldgLower, token)) {
         score += 15;
         if (!matchReason) matchReason = `Located in '${loc.buildingName}'`;
       }
-      if (catLower.includes(token)) {
+      if (hasWord(catLower, token)) {
         score += 12;
         if (!matchReason) matchReason = `In category '${loc.category}'`;
       }
-      if (descLower.includes(token)) {
+      if (hasWord(descLower, token)) {
         score += 5;
         if (!matchReason) matchReason = `Matched description keywords`;
       }
@@ -112,11 +132,6 @@ export function performNaturalSearch(query: string, locations: LocationItem[]): 
         score += 15;
         if (!matchReason) matchReason = `Matched related concept '${expToken}'`;
       }
-    }
-
-    // 4. Boost 360° tour available locations
-    if (loc.virtualTourAvailable && score > 0) {
-      score += 2;
     }
 
     if (score > 0) {
