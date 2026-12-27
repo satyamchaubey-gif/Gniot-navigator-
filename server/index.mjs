@@ -18,6 +18,8 @@ mkdirSync(DATA, { recursive: true });
 
 // Only people with an email address at this domain can join.
 const EMAIL_DOMAIN = 'gniot.net.in';
+// For testing: ALLOW_ANY_EMAIL=1 lets addresses outside the college join. Remove it before launch.
+const ANY_EMAIL = process.env.ALLOW_ANY_EMAIL === '1';
 
 // Teachers need this code to register, so students cannot sign up as teachers.
 const codeFile = join(DATA, 'teacher-code.txt');
@@ -132,9 +134,10 @@ function countFailure(keys) {
 // ---------- email codes ----------
 const MINUTE = 60 * 1000;
 function readEmail(value) {
-  const email = text(value, 'College email', 80).toLowerCase();
+  const email = text(value, 'Email', 80).toLowerCase();
   const [name, domain, ...rest] = email.split('@');
-  if (rest.length || domain !== EMAIL_DOMAIN || !/^[a-z0-9]+([._+-][a-z0-9]+)*$/.test(name)) fail(400, `Use your college email, ending in @${EMAIL_DOMAIN}.`);
+  const known = domain === EMAIL_DOMAIN || (ANY_EMAIL && /^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/.test(domain ?? ''));
+  if (rest.length || !known || !/^[a-z0-9]+([._+-][a-z0-9]+)*$/.test(name)) fail(400, ANY_EMAIL ? 'Enter a valid email address.' : `Use your college email, ending in @${EMAIL_DOMAIN}.`);
   return email;
 }
 const readPassword = value => (typeof value === 'string' && value.length >= 8 && value.length <= 200 ? value : fail(400, 'Password must be at least 8 characters.'));
@@ -334,7 +337,7 @@ const routes = {
     res.setHeader('Set-Cookie', 'gniot=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0');
     return {};
   },
-  'GET /api/health': () => { q('SELECT 1').get(); return { ok: true }; },
+  'GET /api/health': () => { q('SELECT 1').get(); return { ok: true, anyEmail: ANY_EMAIL }; },
   'GET /api/me': ({ user }) => (user ? present(user, user) : null),
   'PUT /api/profile': ({ user, body }) => {
     q('UPDATE users SET profile = ? WHERE id = ?').run(JSON.stringify(readProfile(user.role, body)), user.id);
@@ -470,6 +473,7 @@ const server = createServer(async (req, res) => {
   }
 }).listen(PORT, () => {
   console.log(`GNIOT Navigator server on http://localhost:${PORT}`);
+  if (ANY_EMAIL) console.log('TEST SETTING: any email address can join. Remove ALLOW_ANY_EMAIL before launch.');
   if (!process.env.TEACHER_CODE) console.log(`Staff code is in ${codeFile}`);
   console.log({ off: 'Email is OFF: set BREVO_API_KEY and MAIL_FROM so people can sign up.', console: 'Email codes are printed here, not sent.', brevo: 'Email codes are sent with Brevo.' }[mailMode]);
 });

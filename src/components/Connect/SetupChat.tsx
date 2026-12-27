@@ -85,7 +85,7 @@ export const SetupChat: React.FC<{ me: Account; locations: LocationItem[]; onDon
             {i < step && <p className="max-w-[85%] self-end rounded-2xl rounded-br-md bg-brand px-4 py-2.5 text-on-brand">{spoken(k)}</p>}
           </React.Fragment>
         ))}
-        {!current && <p className={bot}>All set. {me.role === 'teacher' ? 'Students will see your subject, years and room.' : 'Teachers will see your college email, course and year.'} Save it?</p>}
+        {!current && <p className={bot}>All set. {me.role === 'teacher' ? 'Students will see your subject, years and room.' : 'Teachers will see your email, course and year.'} Save it?</p>}
         <div ref={end} />
       </div>
       <div className="border-t border-line bg-surface p-4">

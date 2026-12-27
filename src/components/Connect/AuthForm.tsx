@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Account, api } from './api';
 
 type Mode = 'login' | 'register' | 'reset';
 const TEXT: Record<Mode, { title: string; button: string }> = {
-  login: { title: 'Log in with your college email', button: 'Log in' },
+  login: { title: 'Log in with your email', button: 'Log in' },
   register: { title: 'Create your account', button: 'Create account' },
   reset: { title: 'Choose a new password', button: 'Save and log in' }
 };
@@ -16,6 +16,8 @@ export const AuthForm: React.FC<{ onDone: (a: Account) => void }> = ({ onDone })
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [anyEmail, setAnyEmail] = useState(false);
+  useEffect(() => { api<{ anyEmail: boolean }>('health').then(h => setAnyEmail(h.anyEmail), () => { /* keep the college-only rule */ }); }, []);
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [k]: e.target.value });
   const isNew = mode === 'register';
   const email = form.email.trim();
@@ -54,8 +56,9 @@ export const AuthForm: React.FC<{ onDone: (a: Account) => void }> = ({ onDone })
               <label><span className="label">Full name</span><input className="field" required maxLength={60} autoComplete="name" value={form.name} onChange={set('name')} /></label>
             </>
           )}
-          <label><span className="label">College email</span>
-            <input className="field" type="email" required maxLength={80} autoComplete="username" placeholder="you@gniot.net.in" pattern="\s*[^@\s]+@[gG][nN][iI][oO][tT]\.[nN][eE][tT]\.[iI][nN]\s*" title="Use your college email, ending in @gniot.net.in" value={form.email} onChange={set('email')} /></label>
+          <label><span className="label">{anyEmail ? 'Email' : 'College email'}</span>
+            <input className="field" type="email" required maxLength={80} autoComplete="username" placeholder="you@gniot.net.in" pattern={anyEmail ? undefined : '\\s*[^@\\s]+@[gG][nN][iI][oO][tT]\\.[nN][eE][tT]\\.[iI][nN]\\s*'} title={anyEmail ? undefined : 'Use your college email, ending in @gniot.net.in'} value={form.email} onChange={set('email')} />
+            {anyEmail && isNew && <span className="mt-1 block text-sm text-muted">Use your @gniot.net.in email if you have one.</span>}</label>
         </fieldset>
         <label><span className="label">{mode === 'reset' ? 'New password' : 'Password'}</span>
           <input className="field" type="password" required minLength={mode === 'login' ? undefined : 8} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} value={form.password} onChange={set('password')} />
