@@ -179,8 +179,24 @@ test('accounts, profiles, messages and notices', async t => {
     assert.equal(JSON.parse(Buffer.from(p, 'base64url')).aud, 'https://fcm.googleapis.com');
     assert.equal(sent.body, undefined);
   });
+  await t.test('the test setting lets other emails join, still with a code and staff code', async () => {
+    const other = mkdtempSync(join(tmpdir(), 'gniot-test-'));
+    const open = spawn(process.execPath, [fileURLToPath(new URL('./index.mjs', import.meta.url))], { env: { ...process.env, PORT: PORT + 2, DATA_DIR: other, TEACHER_CODE: 'STAFF', BREVO_API_KEY: 'test-key', MAIL_FROM: 'app@example.com', BREVO_URL: `http://127.0.0.1:${PORT + 1}/`, ALLOW_ANY_EMAIL: '1' }, stdio: ['ignore', 'pipe', 'inherit'] });
+    try {
+      await new Promise((ok, bad) => { open.stdout.once('data', ok); open.once('exit', bad); });
+      const post = async (path, body) => (await fetch(`http://127.0.0.1:${PORT + 2}/api/${path}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })).status;
+      for (const email of ['a@localhost', 'a@b@gmail.com', 'a@gmail', 'a,b@gmail.com', 'a@-x.com', 'nobody']) assert.equal(await post('code', { email }), 400, email);
+      const email = 'someone@gmail.com';
+      assert.equal(await post('code', { email }), 200);
+      const code = /\b\d{6}\b/.exec(mails.at(-1).textContent)[0];
+      const who = { role: 'teacher', name: 'Outside', email, password: 'test-pass-1' };
+      assert.equal(await post('register', { ...who, teacherCode: 'STAFF', code: '000000' }), 403);
+      assert.equal(await post('register', { ...who, teacherCode: 'wrong', code }), 403);
+      assert.equal(await post('register', { ...who, teacherCode: 'STAFF', code }), 200);
+    } finally { open.kill(); await new Promise(ok => open.once('exit', ok)); rmSync(other, { recursive: true, force: true }); }
+  });
   await t.test('health check is open', async () => {
-    assert.deepEqual((await client()('GET', 'health')).data, { ok: true });
+    assert.deepEqual((await client()('GET', 'health')).data, { ok: true, anyEmail: false });
   });
   await t.test('other sites cannot post', async () => {
     assert.equal((await teacher('POST', `chats/${phys.id}`, { body: 'x' }, { origin: 'https://evil.example' })).status, 403);

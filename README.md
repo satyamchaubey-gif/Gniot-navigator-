@@ -30,7 +30,7 @@ Run the server tests with `npm test`.
 Teachers need a staff code to register. One is created on first start in `server/data/teacher-code.txt`, or set your own with the `TEACHER_CODE` environment variable.
 
 ### College email
-Only addresses ending in `@gniot.net.in` can join, and each one is checked with a one-time code sent through Brevo. Copy `.env.example` to `.env`, fill in the Brevo key and sender address, and send yourself a sample:
+For testing, `ALLOW_ANY_EMAIL=1` lets any address join; remove it before launch, and those accounts can no longer log in once signed out. Otherwise only addresses ending in `@gniot.net.in` can join, and each one is checked with a one-time code sent through Brevo. Copy `.env.example` to `.env`, fill in the Brevo key and sender address, and send yourself a sample:
 
 ```bash
 npm run mail:test -- you@example.com
