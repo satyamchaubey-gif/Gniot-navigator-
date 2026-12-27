@@ -1,240 +1,95 @@
-import React, { useState, useEffect } from 'react';
-import { LocationItem, ViewMode, CampusRoute } from './types/navigator';
-import { INITIAL_LOCATIONS, CATEGORIES } from './data/locations';
-import { TopBar } from './components/Navbar/TopBar';
-import { CampusMap } from './components/Map/CampusMap';
-import { TourViewer } from './components/Tour/TourViewer';
-import { SearchBar } from './components/Search/SearchBar';
-import { LocationDirectory } from './components/Directory/LocationDirectory';
-import { LocationPanel } from './components/LocationDetails/LocationPanel';
-import { DirectionsModal } from './components/Directions/DirectionsModal';
+import React, { useEffect, useState } from 'react';
+import { BookOpen, Compass, Map as MapIcon, MessagesSquare, Moon, Sun } from 'lucide-react';
+import { LocationItem } from './types/navigator';
+import { INITIAL_LOCATIONS } from './data/locations';
+import { NavigateTab } from './components/Navigate/NavigateTab';
+import { ConnectTab } from './components/Connect/ConnectTab';
+import { GuideTab } from './components/Guide/GuideTab';
+import { Account, Person } from './components/Connect/api';
 import { DatabaseEditor } from './components/Admin/DatabaseEditor';
 
+const STORE = 'gniot_places_v2';
+type Tab = 'map' | 'connect' | 'guide';
+const isTab = (t: unknown): t is Tab => t === 'map' || t === 'connect' || t === 'guide';
+
 export const App: React.FC = () => {
-  // Database State with localStorage Persistence
   const [locations, setLocations] = useState<LocationItem[]>(() => {
     try {
-      const saved = localStorage.getItem('gniot_locations_db');
-      if (saved) return JSON.parse(saved);
-    } catch (e) {
-      console.warn('Failed to parse saved locations:', e);
-    }
+      const saved = JSON.parse(localStorage.getItem(STORE) ?? 'null');
+      if (Array.isArray(saved) && saved.length) return saved;
+    } catch { /* fall back to the built-in list */ }
     return INITIAL_LOCATIONS;
   });
-
-  // UI States
-  const [selectedLocation, setSelectedLocation] = useState<LocationItem | null>(null);
-  const [viewMode, setViewMode] = useState<ViewMode>('split');
-  const [selectedCategory, setSelectedCategory] = useState<string>('All');
-  const [tourOnlyFilter, setTourOnlyFilter] = useState<boolean>(false);
-  const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(true);
-  const [activeRoute, setActiveRoute] = useState<CampusRoute | null>(null);
-  const [directionsModalOpen, setDirectionsModalOpen] = useState<boolean>(false);
-  const [directionsTarget, setDirectionsTarget] = useState<LocationItem | null>(null);
-  const [databaseEditorOpen, setDatabaseEditorOpen] = useState<boolean>(false);
-  const [editingLocation, setEditingLocation] = useState<LocationItem | null>(null);
-
-  // Theme State
-  const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem('gniot_theme') === 'dark' || 
-        (!localStorage.getItem('gniot_theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
-    } catch {
-      return false;
-    }
+  const [tab, setTab] = useState<Tab>(() => {
+    const asked = new URLSearchParams(window.location.search).get('tab');
+    return isTab(asked) ? asked : 'map';
   });
-
+  const [session, setSession] = useState<{ me: Account | null; people: Person[] }>({ me: null, people: [] });
+  const [guideTick, setGuideTick] = useState(0);
+  const [openChat, setOpenChat] = useState<{ id: number; at: number } | null>(null);
+  const [offline, setOffline] = useState(!navigator.onLine);
+  const [unread, setUnread] = useState(0);
+  const [request, setRequest] = useState<{ placeId: string; room?: string; at: number } | null>(null);
+  const [editing, setEditing] = useState<LocationItem | null>(null);
+  const [isDark, setIsDark] = useState(() => {
+    const saved = localStorage.getItem('gniot_theme');
+    return saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+  });
   useEffect(() => {
-    if (isDarkMode) {
-      document.documentElement.classList.add('dark');
-      localStorage.setItem('gniot_theme', 'dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-      localStorage.setItem('gniot_theme', 'light');
-    }
-  }, [isDarkMode]);
+    const lost = () => setOffline(true), back = () => setOffline(false);
+    const reach = (e: Event) => setOffline(!(e as CustomEvent<boolean>).detail);
+    const fromNotification = (e: MessageEvent) => { if (isTab(e.data?.tab)) setTab(e.data.tab); };
+    window.addEventListener('offline', lost); window.addEventListener('online', back); window.addEventListener('gniot-reachable', reach);
+    navigator.serviceWorker?.addEventListener('message', fromNotification);
+    return () => {
+      window.removeEventListener('offline', lost); window.removeEventListener('online', back); window.removeEventListener('gniot-reachable', reach);
+      navigator.serviceWorker?.removeEventListener('message', fromNotification);
+    };
+  }, []);
+  useEffect(() => { document.documentElement.classList.toggle('dark', isDark); }, [isDark]);
 
-  // Save locations to localStorage on changes
-  const handleUpdateLocations = (updated: LocationItem[]) => {
-    setLocations(updated);
-    try {
-      localStorage.setItem('gniot_locations_db', JSON.stringify(updated));
-    } catch (e) {
-      console.error('Failed to save to localStorage:', e);
-    }
+  const saveLocations = (next: LocationItem[]) => {
+    setLocations(next);
+    localStorage.setItem(STORE, JSON.stringify(next));
   };
 
-  const handleResetDefaults = () => {
-    if (confirm('Reset all locations to original official verified campus database?')) {
-      setLocations(INITIAL_LOCATIONS);
-      localStorage.removeItem('gniot_locations_db');
-    }
-  };
-
-  // Location Selection Handler
-  const handleSelectLocation = (loc: LocationItem) => {
-    setSelectedLocation(loc);
-  };
-
-  // Open Virtual Tour for a Location
-  const handleOpenTourForLocation = (loc: LocationItem) => {
-    setSelectedLocation(loc);
-    // Directly open the virtual tour so the user immediately sees the panoramic experience
-    setViewMode('tour');
-  };
-
-  // Directions Handlers
-  const handleStartDirections = (dest: LocationItem) => {
-    setDirectionsTarget(dest);
-    setDirectionsModalOpen(true);
-  };
-
-  const handleApplyRoute = (route: CampusRoute) => {
-    setActiveRoute(route);
-    setViewMode('map'); // Switch to map view to show navigation polyline clearly
-  };
-
-  const handleClearRoute = () => {
-    setActiveRoute(null);
-  };
-
-  // Edit Location in Database
-  const handleEditLocation = (loc: LocationItem) => {
-    setEditingLocation(loc);
-    setDatabaseEditorOpen(true);
-  };
-
+  const locate = (placeId: string, room?: string) => { setRequest({ placeId, room, at: Date.now() }); setTab('map'); };
+  const tabs = [{ id: 'map' as const, label: 'Map', icon: MapIcon }, { id: 'connect' as const, label: 'Connect', icon: MessagesSquare }, { id: 'guide' as const, label: 'Guide', icon: BookOpen }];
   return (
-    <div className="flex flex-col h-screen w-screen bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 overflow-hidden">
-      {/* Top Navigation Bar */}
-      <TopBar
-        viewMode={viewMode}
-        onSetViewMode={setViewMode}
-        isDarkMode={isDarkMode}
-        onToggleDarkMode={() => setIsDarkMode(!isDarkMode)}
-        isSidebarOpen={isSidebarOpen}
-        onToggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)}
-        onOpenDatabaseEditor={() => {
-          setEditingLocation(selectedLocation);
-          setDatabaseEditorOpen(true);
-        }}
-      />
-
-      {/* Main Workspace */}
-      <div className="flex-1 flex overflow-hidden relative">
-        {/* Collapsible Sidebar: Campus Directory */}
-        <div
-          className={`h-full transition-all duration-300 z-20 ${
-            isSidebarOpen 
-              ? 'w-80 md:w-96 flex-shrink-0' 
-              : 'w-0 overflow-hidden'
-          }`}
-        >
-          {isSidebarOpen && (
-            <LocationDirectory
-              locations={locations}
-              selectedLocation={selectedLocation}
-              onSelectLocation={handleSelectLocation}
-              onOpenTourForLocation={handleOpenTourForLocation}
-              onStartDirections={handleStartDirections}
-              selectedCategory={selectedCategory}
-              onSelectCategory={setSelectedCategory}
-              categories={CATEGORIES}
-              tourOnlyFilter={tourOnlyFilter}
-              onToggleTourOnlyFilter={() => setTourOnlyFilter(!tourOnlyFilter)}
-            />
-          )}
+    <div className="flex h-dvh flex-col">
+      <header className="flex h-14 shrink-0 items-center gap-6 border-b border-line bg-surface px-4">
+        <h1 className="flex items-center gap-2 text-lg font-extrabold tracking-tight"><Compass className="size-6 text-brand" aria-hidden /> GNIOT Navigator</h1>
+        <button className="icon-btn order-last ml-auto" aria-label={isDark ? 'Use light theme' : 'Use dark theme'}
+          onClick={() => { localStorage.setItem('gniot_theme', isDark ? 'light' : 'dark'); setIsDark(!isDark); }}>
+          {isDark ? <Sun className="size-5" /> : <Moon className="size-5" />}
+        </button>
+        <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 flex h-16 border-t border-line bg-surface md:static md:h-full md:gap-1 md:border-0">
+          {tabs.map(t => (
+            <button key={t.id} onClick={() => setTab(t.id)} aria-current={tab === t.id ? 'page' : undefined}
+              className={`flex flex-1 flex-col items-center justify-center gap-0.5 text-sm font-semibold md:flex-row md:gap-2 md:border-b-2 md:px-4 ${tab === t.id ? 'border-brand text-brand' : 'border-transparent text-muted'}`}>
+              <span className="relative"><t.icon className="size-5" aria-hidden />
+                {t.id === 'connect' && unread > 0 && <span className="absolute -right-3 -top-2 min-w-5 rounded-full bg-bad px-1 text-center text-xs font-bold leading-5 text-surface">{unread}</span>}
+              </span>{t.label}
+            </button>
+          ))}
+        </nav>
+      </header>
+      {offline && <p role="status" className="shrink-0 bg-ink px-4 py-1.5 text-center text-sm text-surface">You are offline. The map and your saved details still work.</p>}
+      <main className="min-h-0 flex-1 pb-16 md:pb-0">
+        <div className={tab === 'map' ? 'h-full' : 'hidden'}>
+          <NavigateTab locations={locations} isDark={isDark} visible={tab === 'map'} request={request} onEdit={setEditing} />
         </div>
-
-        {/* Central Display Area: Map and/or Virtual Tour Viewer */}
-        <div className="flex-1 flex flex-col md:flex-row h-full w-full relative overflow-hidden">
-          {/* Map Section */}
-          <div
-            className={`relative transition-all duration-300 ${
-              viewMode === 'map'
-                ? 'h-full w-full flex-1'
-                : viewMode === 'split'
-                ? 'h-1/2 md:h-full w-full md:w-1/2 flex-1 border-b md:border-b-0 md:border-r border-slate-200 dark:border-slate-800'
-                : 'hidden'
-            }`}
-          >
-            {/* Floating Top Search Bar */}
-            <div className="absolute top-4 left-4 right-4 z-20 pointer-events-none">
-              <div className="pointer-events-auto">
-                <SearchBar
-                  locations={locations}
-                  onSelectLocation={handleSelectLocation}
-                  onOpenTourForLocation={handleOpenTourForLocation}
-                  selectedCategory={selectedCategory}
-                  onSelectCategory={setSelectedCategory}
-                  categories={CATEGORIES}
-                />
-              </div>
-            </div>
-
-            {/* Interactive Leaflet Map */}
-            <CampusMap
-              locations={locations}
-              selectedLocation={selectedLocation}
-              onSelectLocation={handleSelectLocation}
-              activeRoute={activeRoute}
-              isDarkMode={isDarkMode}
-              viewMode={viewMode}
-            />
-
-            {/* Floating Location Information Panel */}
-            {selectedLocation && (
-              <LocationPanel
-                location={selectedLocation}
-                onClose={() => setSelectedLocation(null)}
-                onOpenTour={handleOpenTourForLocation}
-                onStartDirections={handleStartDirections}
-                onEditLocation={handleEditLocation}
-              />
-            )}
-          </div>
-
-          {/* Virtual Tour Section */}
-          <div
-            className={`relative transition-all duration-300 ${
-              viewMode === 'tour'
-                ? 'h-full w-full flex-1'
-                : viewMode === 'split'
-                ? 'h-1/2 md:h-full w-full md:w-1/2 flex-1'
-                : 'hidden'
-            }`}
-          >
-            <TourViewer
-              selectedLocation={selectedLocation}
-              isSplitView={viewMode === 'split'}
-              onToggleExpand={() => setViewMode(viewMode === 'split' ? 'tour' : 'split')}
-              isExpanded={viewMode === 'tour'}
-              onBackToMap={() => setViewMode('map')}
-            />
-          </div>
+        <div className={tab === 'connect' ? 'h-full' : 'hidden'}>
+          <ConnectTab locations={locations} visible={tab === 'connect'} onUnread={setUnread} onLocate={locate} openChat={openChat}
+            onSession={(me, people) => setSession({ me, people })} onGuideChange={() => setGuideTick(t => t + 1)} />
         </div>
-      </div>
-
-      {/* Directions Modal */}
-      {directionsModalOpen && (
-        <DirectionsModal
-          locations={locations}
-          destination={directionsTarget || locations[0]}
-          onClose={() => setDirectionsModalOpen(false)}
-          onApplyRoute={handleApplyRoute}
-          onClearRoute={handleClearRoute}
-        />
-      )}
-
-      {/* Database Editor Modal */}
-      {databaseEditorOpen && (
-        <DatabaseEditor
-          locations={locations}
-          onUpdateLocations={handleUpdateLocations}
-          onResetDefaults={handleResetDefaults}
-          onClose={() => setDatabaseEditorOpen(false)}
-          initialEditLocation={editingLocation}
-        />
+        <div className={tab === 'guide' ? 'h-full' : 'hidden'}>
+          <GuideTab {...session} locations={locations} tick={guideTick} onLocate={locate} onLogin={() => setTab('connect')} onMessage={id => { setOpenChat({ id, at: Date.now() }); setTab('connect'); }} />
+        </div>
+      </main>
+      {editing && (
+        <DatabaseEditor locations={locations} onUpdateLocations={saveLocations} initialEditLocation={editing} onClose={() => setEditing(null)}
+          onResetDefaults={() => { if (confirm('Remove your corrections and go back to the original places?')) { localStorage.removeItem(STORE); setLocations(INITIAL_LOCATIONS); setEditing(null); } }} />
       )}
     </div>
   );

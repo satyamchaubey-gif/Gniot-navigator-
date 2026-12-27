@@ -20,3 +20,7 @@ npm-debug.log*
 # Environment variables
 .env
 .env.*
+
+# Accounts and messages
+server/data/
+!.env.example

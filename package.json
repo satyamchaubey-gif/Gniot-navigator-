@@ -1,12 +1,16 @@
 {
   "name": "gniot-navigator",
   "version": "1.0.0",
-  "description": "GNIOT Navigator - Unified Campus Explorer with Integrated 360° Virtual Tour",
+  "description": "GNIOT Navigator - campus walking directions, with messaging for teachers and students",
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "server": "node --env-file-if-exists=.env server/index.mjs",
     "build": "tsc && vite build",
-    "preview": "vite preview"
+    "start": "node --env-file-if-exists=.env server/index.mjs",
+    "mail:test": "node --env-file-if-exists=.env server/mail-test.mjs",
+    "mail:status": "node --env-file-if-exists=.env server/mail-status.mjs",
+    "test": "node --test server/server.test.mjs"
   },
   "dependencies": {
     "leaflet": "^1.9.4",
@@ -23,5 +27,8 @@
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
     "vite": "^8.3.8"
+  },
+  "engines": {
+    "node": ">=22.13"
   }
 }

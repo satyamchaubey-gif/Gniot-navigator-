@@ -1,0 +1,25 @@
+# Render Blueprint: one web service with https and a disk for accounts and messages.
+services:
+  - type: web
+    name: gniot-navigator
+    runtime: node
+    region: singapore # closest Render region to India
+    plan: 0.5c-512mb # smallest plan that can have a disk
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: node server/index.mjs
+    healthCheckPath: /api/health
+    disk:
+      name: gniot-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: DATA_DIR
+        value: /var/data
+      - key: TEACHER_CODE
+        sync: false # Render asks for this during setup
+      - key: BREVO_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false # sender address verified in Brevo
